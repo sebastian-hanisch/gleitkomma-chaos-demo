@@ -1,7 +1,6 @@
 # Rechner-Chaos: Jede Gleitkomma-Bahn endet in einem Zyklus oder auf 0 – Streamlit-Demo
 
-<!-- TODO nach dem Deploy: direkt hierher den Live-Link setzen (Leerzeile davor und danach):
-**[→ Demo live ausprobieren](https://sebastianhanisch-gleitkomma-chaos-demo.streamlit.app/)** -->
+**[→ Demo live ausprobieren](https://sebastianhanisch-gleitkomma-chaos-demo.streamlit.app/)**
 
 Stück 3b der Linie **„Dynamische Systeme“** in der „Konzepte“-Reihe für die Website „Sebastian Hanisch – Operations Research und Machine Learning“. Kante: **kontrast** zu
 [Stück 3 (Chaos messen)](https://github.com/sebastian-hanisch/lyapunov-chaos-demo). Stück 3 schätzt den Lyapunov-Exponenten aus einer Rechnerbahn und zeigt, dass die Statistik der
