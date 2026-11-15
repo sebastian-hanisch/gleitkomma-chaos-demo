@@ -74,7 +74,14 @@ def test_stochastic_series_reproduces_bitwise_at_the_early_times():
         if not early:
             continue
         again = A.rounding_run(run["p"], run["mode"], run["lanes"], 300, run["seed"], marks=[r["t"] for r in early])
-        assert again["rows"] == early, (run["p"], run["mode"])
+        assert len(again["rows"]) == len(early), (run["p"], run["mode"])
+        for new, old in zip(again["rows"], early):
+            # Zählungen und Zeiten bitgleich; die KS-Größe summiert je nach Plattform (Windows/Linux) in der letzten Stelle anders.
+            assert {k: v for k, v in new.items() if k != "ks"} == {k: v for k, v in old.items() if k != "ks"}, (run["p"], run["mode"])
+            if old["ks"] is None:
+                assert new["ks"] is None
+            else:
+                assert new["ks"] == pytest.approx(old["ks"], rel=1e-12), (run["p"], run["mode"])
 
 
 @pytest.mark.skipif(sr is None, reason="gkc_vorgerechnet_stochastisch.json fehlt")
