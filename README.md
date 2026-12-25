@@ -4,14 +4,14 @@
 
 Stück 3b der Linie **„Dynamische Systeme“** in der „Konzepte“-Reihe für die Website „Sebastian Hanisch – Operations Research und Machine Learning“. Kante: **kontrast** zu
 [Stück 3 (Chaos messen)](https://github.com/sebastian-hanisch/lyapunov-chaos-demo). Stück 3 schätzt den Lyapunov-Exponenten aus einer Rechnerbahn und zeigt, dass die Statistik der
-Bahn stimmt; die Schwäche dort ist der stille Schluss, die Rechnerbahn sei eine Bahn der Abbildung. Diese Demo prüft, was die Rechnerbahn ist: Sie weicht nach rund 50 Schritten von der
-Bahn der Abbildung ab, und sie endet nach endlicher Zeit in einem Zyklus oder auf der Null (im Modell mit endlichem Zustandsraum und r = 4 ist das ein Satz; für Float64 ist es nur an Stichproben gezeigt: 209 Zyklen und 31 Nullen in 240 Starts). Vorgänger in der Linie: [Stück 2 (logistische Abbildung)](https://github.com/sebastian-hanisch/logistische-abbildung-demo);
+Bahn stimmt; die Schwäche dort ist der stille Schluss, die Rechnerbahn sei eine Bahn der Abbildung. Diese Demo prüft, was die Rechnerbahn ist: In Float64 weicht sie nach rund 50 Schritten von
+der exakten Bahn mit demselben Startwert ab, und sie endet nach endlicher Zeit in einem Zyklus oder auf der Null (das folgt aus der endlichen Menge erreichbarer Zahlen; welche Zyklen es gibt und wie oft die Null erreicht wird, ist für Float64 nur an Stichproben gemessen: von 240 Starts enden 209 in fünf Zyklen und 31 auf 0). Vorgänger in der Linie: [Stück 2 (logistische Abbildung)](https://github.com/sebastian-hanisch/logistische-abbildung-demo);
 die Verdopplungsabbildung ist die Gleitkomma-Erklärung des Zweierpotenz-Artefakts im [Lager-Chaos](https://github.com/sebastian-hanisch/lager-chaos-demo).
 
 ## Warum dieses Problem
 
 Im Lehrbuch ist x → 4x(1 − x) das Standardbeispiel für Chaos: empfindlich gegen den Anfangswert, mit dem Lyapunov-Exponenten ln 2. Im Rechner hat die Abbildung nur endlich viele
-Zustände. **Kernfrage:** Wie lange ist eine Rechnerbahn eine Bahn der Abbildung, warum stimmt ihre Statistik trotzdem, und wo endet sie?
+Zustände. **Kernfrage:** Wie lange folgt eine Rechnerbahn der exakten Bahn mit demselben Startwert, passt ihre Statistik trotzdem, und wo endet sie?
 
 ## Modell
 
@@ -51,9 +51,9 @@ Alle Zahlen gelten für r = 4, Startwerte gleichverteilt in (0,02; 0,98) und die
 Die Zyklen 4344, 836 und 436 (Float32) treten bei 300 Starts in jedem der Zufalls-Seeds 1 bis 5 auf (`test_the_four_cycles_of_float32_…`; eine Nachprüfung fand sie bei 300 Starts in allen 60 geprüften Zufalls-Seeds, bei den 150 Starts der Voreinstellung in 59 von 60): Sie gehören zur Abbildung, nicht zum Zufall. Dasselbe gilt für die fünf
 Float64-Zyklen: Die Neumessung mit dem Generator SplitMix64 fand genau die fünf Zyklen der Vormessung (andere Startwerte, andere Anteile).
 
-**Aussagen mit ihren Voraussetzungen.** „Jede Bahn endet in einem Zyklus“ folgt aus der endlichen Zustandsmenge (für p = 6 und 8 über alle Startwerte aufgezählt, `test_every_orbit_in_small_formats_…`).
+**Aussagen mit ihren Voraussetzungen.** „Jede Bahn endet in einem Zyklus“ folgt aus der endlichen Menge erreichbarer Zahlen: Trotz unbegrenztem Exponenten ist jeder Bahnwert ungleich 0 mindestens min(x₀, 2^(1−p)) (`test_nonzero_orbit_values_are_bounded_below`); für p = 6 und 8 ist es zusätzlich über alle Startwerte aufgezählt (`test_every_orbit_in_small_formats_…`).
 „Der Nullpunkt ist erreichbar“ gilt für r = 4. Für r < 4 ist f ≤ r/4 < 1 in exakter Rechnung, und bei r deutlich unter 4 rundet das Produkt nicht auf 1 (`test_zero_is_unreachable_for_r_below_four`, r = 3,9, 3 Startwerte, 10⁶ Schritte); bei r = 3,9999999999999996 (der größten Float64-Zahl unter 4) rundet es dagegen auf 1, danach folgt 0: von den 2²⁰ Startwerten 1/2 − j·2⁻⁵⁴ bei 2¹⁸ (`test_product_rounds_to_one_for_r_just_below_four`).
-Die Steigungen sind Messungen über 19 Formate mit je 2000 Startwerten bei einem Zufalls-Seed, keine Herleitung; die Wurzel-Erwartung 0,5 ist das Standardergebnis für zufällige Abbildungen und hier nicht nachgerechnet.
+Die Steigungen sind Messungen über 19 Formate mit je 2000 Startwerten bei einem Zufalls-Seed, keine Herleitung. Die Wurzel-Erwartung 0,5 stammt aus den zufälligen Abbildungen: Auf N Zuständen sind Einschwingzeit und Zykluslänge im Mittel je etwa √(πN/8) (Flajolet und Sedgewick, *Analytic Combinatorics*, Abschnitt VII.3, Abb. VII.7); dass die logistische Abbildung sich wie eine zufällige verhält, ist damit nicht bewiesen.
 
 ## Befunde und Korrekturen gegenüber dem Plan
 
@@ -70,10 +70,10 @@ Die Steigungen sind Messungen über 19 Formate mit je 2000 Startwerten bei einem
 - **Nur r = 4.** Für r deutlich unter 4 ist die Null nicht erreichbar (gerechnet, ein Test prüft r = 3,9); bei r = 3,9999999999999996, der größten Float64-Zahl unter 4, ist sie erreichbar; für andere r nahe 4 ist nichts gemessen.
 - **Nachbildung bis p = 26,** Exponent unbegrenzt, keine Subnormalen, kein Überlauf; Posit und andere Formate sind nicht gemessen.
 - **Float64: 240 Startwerte,** ein Zufalls-Seed-Satz, 925 s Rechenzeit; die seltenen Zyklen sind unscharf.
-- **Stochastisches Runden** ist eine eigene Nachbildung mit dieser Operationsfolge. Klöwer u. a. schreiben im gelesenen Teil, stochastisches Runden verhindere die Perioden; die Messung bestätigt oder widerlegt das nicht, sie zeigt nur, dass in diesem Modell die Bahnen auf 0 oder aus [0, 1] laufen, statt in lange Zyklen.
+- **Stochastisches Runden** ist eine eigene Nachbildung mit dieser Operationsfolge. Klöwer u. a. schreiben, stochastisches Runden verhindere, dass Bahnen in periodische Orbits laufen (der Zufallsgenerator selbst ist periodisch, praktisch ohne Folgen); für die verallgemeinerte Bernoulli-Abbildung mit 1 ≤ β < 2 in Float16 berichten sie zugleich, dass die meisten Läufe damit innerhalb weniger tausend Schritte auf 0 fallen. In diesem Modell der logistischen Abbildung laufen die Bahnen statt in lange Zyklen auf 0 oder aus [0, 1] hinaus (in Float16 zusätzlich 9 von 4000 auf den festen Punkt 3/4). Ihr Versuch mit der Bernoulli-Abbildung ist hier nicht nachgestellt.
 - **Beschattung nicht gemessen:** Corless zeigt für die Gauß-Abbildung, dass jede berechnete Bahn von einer wahren beschattet wird; für die logistische Abbildung bei r = 4 ist das hier nicht geprüft.
 - **Die Wurzel-Skalierung** ist über 19 Formate gemessen (Steigung 0,44 bis 0,53 mit Standardfehlern 0,04 bis 0,07), nicht für p > 26; die Fortsetzung nach p = 53 ist eine Extrapolation und trifft die gemessenen Float64-Werte nur der Größenordnung nach.
-- **Quellen nach Stufe:** Corless, *Numerical Methods for Chaotic ODE* (arXiv 2501.06123): im Wortlaut gelesen. Klöwer u. a., Sci. Rep. 13 (2023) 11410: etwa 40 von 92 Tausend Zeichen gelesen. Crompton 2010 (Periode um 10⁷ bei r = 4 in doppelter Genauigkeit): nur ein Suchtreffer, nicht gelesen, nicht belegt; die Größenordnung stimmt mit der Messung.
+- **Quellen:** R. M. Corless, *Numerical Methods for Chaotic ODE*, [arXiv 2501.06123](https://arxiv.org/abs/2501.06123), Abschnitte 4 und 6; M. Klöwer, P. V. Coveney, E. A. Paxton, T. N. Palmer, *Periodic orbits in chaotic systems simulated at low precision*, [Sci. Rep. 13 (2023) 11410](https://pmc.ncbi.nlm.nih.gov/articles/PMC10349059/).
 
 ## Verifikation
 
@@ -82,7 +82,7 @@ Die Steigungen sind Messungen über 19 Formate mit je 2000 Startwerten bei einem
 - **Eigenschaften:** Nullpunkt und 3/4 fest in jedem Format, Bahn bleibt in [0, 1], gleicher Zufalls-Seed gleiche Ausgabe, Reihenfolge der Bahnen ändert nichts, Steigung im Band 0,3 bis 0,7, stochastisches Runden erwartungstreu.
 - **Verdikte** als reine Funktionen (`tests/test_verdicts.py`), je Preset die erwartete Zeile (`test_every_preset_gives_the_expected_verdict_…`).
 - **Oberfläche:** AppTest-Rauchtest (jeder Regler an beiden Rändern), Layout (Schnellstart in der Seitenleiste, fester Kopf, Hervorhebung), Footer, Laufzeit-Importe.
-- **Zählung:** 184 Tests (`pytest --collect-only -q tests`).
+- **Zählung:** 191 Tests (`pytest --collect-only -q tests`).
 
 Rechenzeit der App: Erstaufruf mit allen sechs Experimenten rund 5 s, jede Regleränderung ein bis drei Sekunden (Format-Labor mit 2000 Starts in Float32: knapp 1 s, Wurzelgesetz mit 2000 Starts je Format: 4 s).
 

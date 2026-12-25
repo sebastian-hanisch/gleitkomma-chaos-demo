@@ -75,8 +75,8 @@ with st.container(key="kopf"):
 st.markdown(
     """
 Die **logistische Abbildung** x → 4x(1 − x) ist im Chaos-Lehrbuch das Standardbeispiel; im Rechner hat sie nur **endlich viele Zustände**. Also wiederholt jede Bahn irgendwann einen Zustand und läuft
-**ewig im Kreis**, oder sie fällt in die **Null**, die sich nicht mehr verlassen lässt. Diese Demo misst, **wann** die Rechnerbahn aufhört, eine Bahn der Abbildung zu sein, warum ihre Statistik
-trotzdem stimmt, **wo** sie endet und wie lang die Zyklen werden. Sie ist der Kontrast zu [Stück 3 (Chaos messen)](https://github.com/sebastian-hanisch/lyapunov-chaos-demo), das den
+**ewig im Kreis**, oder sie fällt in die **Null**, die sich nicht mehr verlassen lässt. Diese Demo misst, **wann** sich die Rechnerbahn von der exakten Bahn mit demselben Startwert trennt, ob ihre
+Statistik trotzdem passt, **wo** sie endet und wie lang die Zyklen werden. Sie ist der Kontrast zu [Stück 3 (Chaos messen)](https://github.com/sebastian-hanisch/lyapunov-chaos-demo), das den
 Lyapunov-Exponenten aus einer solchen Rechnerbahn schätzt.
 
 Weiter unten: sechs Experimente (**🔬**), **🚧 Wo die Annahmen enden** und der Expander **📐 Mathematische Formulierung**.
@@ -87,7 +87,7 @@ with st.expander("So funktioniert Rechner-Chaos", expanded=True):
     st.markdown(
         """
 1. **Ein Format mit p Mantissenbits.** Float16 hat p = 11, Float32 p = 24, Float64 p = 53. Nach jeder Rechenoperation (1 − x und 4·x·y einzeln) wird auf p Binärstellen gerundet; der Exponent ist unbegrenzt.
-   Zwischen den Zahlen des Formats gibt es in [0, 1] nur endlich viele Werte.
+   Trotzdem erreicht eine Bahn nur endlich viele Werte: Jeder Wert ungleich 0 ist mindestens so groß wie der Startwert oder 2^(1−p), je nachdem, was kleiner ist.
 2. **Endlicher Zustandsraum.** Eine Abbildung auf endlich vielen Werten wiederholt irgendwann einen Zustand. Ab dann läuft die Bahn **periodisch**. Die Zeit bis dahin heißt **Einschwingzeit**, die Länge des Kreises **Zykluslänge**.
 3. **Die Null als Falle.** Liegt x innerhalb eines Fensters um 1/2, rundet 4x(1 − x) auf genau 1; danach ergibt 1 − 1 die Null, und 4·1·0 bleibt 0. Die Breite des Fensters ist rund 2·2^(−(p+3)/2).
 4. **Zyklen finden.** Das Brent-Verfahren folgt einer Bahn und vergleicht sie mit einem Zeigepunkt, der nach 1, 2, 4, 8 … Schritten nachgesetzt wird; es liefert die kleinste Periode und die Einschwingzeit ohne die Bahn zu speichern.
@@ -139,11 +139,11 @@ if int(e1_p) <= C.P_EMULATION_MAX:
         hide_index=True, width="stretch",
     )
 
-st.markdown("## ❓ Kernfrage: Ist die Rechnerbahn eine Bahn der Abbildung, und wo endet sie?")
+st.markdown("## ❓ Kernfrage: Folgt die Rechnerbahn der exakten Bahn, und wo endet sie?")
 kind, text = ev.verdict_horizon(orbit)
 getattr(st, kind)(text)
 st.markdown(
-    "Die einzelne Bahn ist nach rund 50 Schritten nicht mehr die der Abbildung (**Experiment 1**), ihre **Statistik** stimmt trotzdem (**Experiment 2**), und im Modell **endet** jede Rechnerbahn "
+    "Die einzelne Float64-Bahn entfernt sich nach rund 50 Schritten von der exakten Bahn mit demselben Startwert (**Experiment 1**), ihre **Statistik** passt trotzdem (**Experiment 2**), und im Modell **endet** jede Rechnerbahn "
     "nach endlicher Zeit in einem Zyklus oder auf der Null (**Experimente 3 bis 6**)."
 )
 
@@ -234,7 +234,7 @@ with st.spinner("19 Formate messen …"):
 st.plotly_chart(build_root_law(law, None if f64s is None else f64s["gmean_len"]), width="stretch", key="root_chart")
 kind, text = ev.verdict_root(law, share, f64s)
 getattr(st, kind)(text)
-st.caption("Eigene Messung über die 19 Formate, keine Quelle. Die Erwartung 0,5 je Bit ist das Standardergebnis für zufällige Abbildungen auf N Zuständen (Zykluslänge und Einschwingzeit wachsen wie √N, hier nicht nachgerechnet); Corless nennt die Wurzel-Skalierung für die Gauß-Abbildung.")
+st.caption("Eigene Messung über die 19 Formate. Die Erwartung 0,5 je Bit stammt aus den zufälligen Abbildungen: Auf N Zuständen sind Zykluslänge und Einschwingzeit im Mittel je etwa √(πN/8) (Flajolet und Sedgewick, Analytic Combinatorics, Abschnitt VII.3); Corless nennt die Wurzel-Skalierung für die Gauß-Abbildung.")
 
 st.markdown("---")
 
@@ -251,7 +251,7 @@ else:
     st.plotly_chart(build_sr(rn, sr), width="stretch", key="sr_chart")
     kind, text = ev.verdict_sr(rn, sr)
     getattr(st, kind)(text)
-    st.caption("Vorgerechnet; eigene Nachbildung der beiden Rundungen, keine Quelle. Solange eine stochastisch gerundete Bahn lebt, hat sie die richtige Verteilung; am Ende läuft sie auf 0 oder aus [0, 1] hinaus.")
+    st.caption("Vorgerechnet; eigene Nachbildung der beiden Rundungen, keine Quelle. Solange eine stochastisch gerundete Bahn lebt, hat sie die richtige Verteilung; am Ende läuft sie auf 0, aus [0, 1] hinaus oder (in Float16 bei 9 von 4000 Bahnen) in den festen Punkt 3/4.")
 
 sync_query_params({k: st.session_state[k] for k in ("seed_input", "e1_p", "e1_start", "e2_n", "e3_factor", "e3_start", "e3_art", "e3_n", "e4_p", "e4_n", "e5_n", "e6_p")})
 
@@ -287,11 +287,11 @@ with st.expander("📐 Mathematische Formulierung"):
 
 **Die Null.** Für $x = \tfrac12 + d$ ist $4x(1-x) = 1 - 4d^2$. Der Rechner liefert genau $1$, wenn $4d^2$ höchstens die Hälfte des Abstands $2^{-p}$ unter der $1$ ist, also für $|d| \le 2^{-(p+3)/2}$; danach ist $1 - 1 = 0$ und $4 \cdot 1 \cdot 0 = 0$. Bei Arkussinus-Dichte ist die Wahrscheinlichkeit je Schritt rund $2 \cdot \tfrac{2}{\pi} \cdot 2^{-(p+3)/2}$.
 
-**Endlicher Zustandsraum.** Die Menge der Zahlen des Formats in $[0,1]$ ist endlich. Jede Bahn wiederholt daher einen Zustand, $x_{\mu + \lambda} = x_{\mu}$ mit der Einschwingzeit $\mu$ und der kleinsten Periode $\lambda$; für eine zufällige Abbildung auf $N$ Zuständen wachsen $\lambda$ und $\mu$ im Mittel wie $\sqrt{N}$. Wächst $N$ mit $2^{p}$, ist die Steigung $0{,}5$ von $\log_2 \lambda$ gegen $p$ zu erwarten (Erwartung, Experiment 5 misst sie).
+**Endlicher Zustandsraum.** Bei unbegrenztem Exponenten gibt es in $[0,1]$ unendlich viele Zahlen des Formats, eine Bahn erreicht aber nur endlich viele: Jeder Bahnwert ungleich 0 ist mindestens $\min(x_0, 2^{1-p})$ (unterhalb von $\tfrac12$ wächst der Wert, oberhalb ist $1-x$ mindestens $2^{-p}$), und oberhalb dieser Schranke liegen nur endlich viele Formatzahlen. Jede Bahn wiederholt daher einen Zustand, $x_{\mu + \lambda} = x_{\mu}$ mit der Einschwingzeit $\mu$ und der kleinsten Periode $\lambda$; für eine zufällige Abbildung auf $N$ Zuständen sind $\lambda$ und $\mu$ im Mittel je etwa $\sqrt{\pi N/8}$. Wächst $N$ mit $2^{p}$, ist die Steigung $0{,}5$ von $\log_2 \lambda$ gegen $p$ zu erwarten (Erwartung, Experiment 5 misst sie).
 
 **Verdopplungsabbildung.** $g(x) = 2x \bmod 1$ schiebt die Binärstellen um eine Stelle nach links. Eine Float64-Zahl mit der letzten Binärstelle an der Stelle $s$ unter dem Komma ist nach genau $s$ Schritten $0$.
 
-**Literatur.** Corless, *Numerical Methods for Chaotic ODE*, arXiv 2501.06123 (im Wortlaut gelesen): Jede berechnete Bahn ist periodisch, die Zykluslänge wächst im Beispiel der Gauß-Abbildung wie die Wurzel der Zahl der Gleitkommazahlen; für die logistische Abbildung und die Bernoulli-Abbildung gelte dasselbe. Klöwer u. a., Sci. Rep. 13 (2023) 11410 (zu etwa 40 von 92 Tausend Zeichen gelesen): „eventually periodic“ heißt bitweise gleicher Zustand. Die Messungen dieser Demo sind eigene.
+**Literatur.** R. M. Corless, *Numerical Methods for Chaotic ODE*, [arXiv 2501.06123](https://arxiv.org/abs/2501.06123): Jede berechnete Bahn ist periodisch, die Zykluslänge wächst im Beispiel der Gauß-Abbildung wie die Wurzel der Zahl der Gleitkommazahlen; für die logistische Abbildung und die Bernoulli-Abbildung gelte dasselbe. M. Klöwer u. a., [Sci. Rep. 13 (2023) 11410](https://pmc.ncbi.nlm.nih.gov/articles/PMC10349059/): „periodisch“ heißt bitweise gleicher Zustand; stochastisches Runden verhindert nach ihren Angaben das Einlaufen in periodische Orbits. P. Flajolet, R. Sedgewick, *Analytic Combinatorics*, Abschnitt VII.3: Kennzahlen zufälliger Abbildungen. Die Messungen dieser Demo sind eigene.
         """
     )
 

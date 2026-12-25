@@ -62,7 +62,7 @@ def verdict_horizon(d: dict) -> tuple[str, str]:
     if h == 1:
         return "warning", f"Im Format {name} weicht die Rechnerbahn schon im ersten Schritt um mehr als 0,1 von der exakten Bahn ab (Rundung des Startwerts und eines Schritts)."
     return "success", (f"Im Format {name} weicht die Rechnerbahn ab Schritt **{h}** um mehr als 0,1 von der exakten Bahn ab "
-                       f"(Erwartung log₂(0,1/ε) = {de(d['expected'], 1)} bei ε = 2⁻{d['p']}); danach ist sie keine Bahn der Abbildung mehr, nur noch eine Bahn des Rechners.")
+                       f"(Erwartung log₂(0,1/ε) = {de(d['expected'], 1)} bei ε = 2⁻{d['p']}); danach folgt sie der exakten Bahn mit demselben Startwert nicht mehr (ob eine exakte Bahn mit anderem Startwert in der Nähe bleibt, ist hier nicht gemessen).")
 
 
 def verdict_stat(s: dict) -> tuple[str, str]:
@@ -75,7 +75,7 @@ def verdict_stat(s: dict) -> tuple[str, str]:
     text = (f"Kolmogorov-Abstand zur Arkussinus-Verteilung bei {n} Schritten: Bahn {sci(s['ks_orbit'])}, exakte Stichprobe gleicher Größe {sci(s['ks_sample'])} "
             f"(Größenordnung 1/√N = {sci(s['scale'])}).")
     if near:
-        return "success", text + " Kein Unterschied in der Größenordnung: Die Statistik der Rechnerbahn stimmt, obwohl die einzelne Bahn nach rund 50 Schritten nicht mehr die der Abbildung ist."
+        return "success", text + " Kein Unterschied in der Größenordnung: Die Statistik der Rechnerbahn stimmt, obwohl die einzelne Bahn nach rund 50 Schritten nicht mehr bei der exakten Bahn mit demselben Startwert bleibt."
     return "warning", text + " Der Abstand der Bahn liegt über dem Doppelten von 1/√N; bei dieser Länge ist die Verteilung noch nicht eingeschwungen."
 
 

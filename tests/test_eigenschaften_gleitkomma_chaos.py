@@ -20,6 +20,18 @@ def test_zero_and_three_quarters_are_fixed_points_in_every_format(p):
     assert K.step_vec(np.array([0.0, 0.75]), p).tolist() == [0.0, 0.75]
 
 
+@pytest.mark.parametrize("p", [3, 4, 5, 8, 11, 24, 53])
+def test_nonzero_orbit_values_are_bounded_below(p):
+    """README und App: jeder Bahnwert ungleich 0 ist mindestens min(x0, 2^(1-p)), also erreicht eine Bahn trotz unbegrenztem Exponenten nur endlich viele Formatzahlen."""
+    starts = [K.round_p(x, p) for x in (1e-9, 1e-4, 0.02, 0.3, 0.4999, 0.5, 0.5001, 0.75, 0.9, 0.999999)]
+    for x0 in starts:
+        bound = min(x0, 2.0 ** (1 - p))
+        x = x0
+        for _ in range(3000):
+            x = K.step_p(x, p)
+            assert x == 0.0 or x >= bound
+
+
 @pytest.mark.parametrize("p", [4, 11, 16, 24, 26, 53])
 def test_orbits_stay_in_the_unit_interval(p):
     rng = SplitMix64(p)
