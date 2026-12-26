@@ -83,6 +83,19 @@ Weiter unten: sechs Experimente (**🔬**), **🚧 Wo die Annahmen enden** und d
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/chaos-im-rechner-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Eine einfache Rechenregel macht aus einer Zahl die nächste, immer wieder. In exakter Rechnung wachsen dabei winzige Unterschiede rasch, das nennt man **Chaos**. Ein Rechner kennt aber nur begrenzt viele Stellen und rundet. Deshalb passt seine Folge nach einer Weile nicht mehr zum Startwert. Und weil er nur endlich viele Zahlen speichern kann, wiederholt sich die Folge irgendwann, oder sie bleibt bei null stehen.
+
+Trotzdem passen die Häufigkeiten, mit denen Bereiche besucht werden, in den geprüften Fällen zur Theorie. Die Demo misst, wann die Folge abweicht, wo sie endet und was sich ändert, wenn man beim Runden würfelt. Es ist eine einzige kleine Regel, keine große Simulation.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/chaos-im-rechner-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So funktioniert Rechner-Chaos", expanded=True):
     st.markdown(
         """
@@ -277,6 +290,25 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/chaos-im-rechner-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind die logistische Abbildung bei $r = 4$, ein Zahlenformat mit $p$ Mantissenbits und ein Startwert; gesucht ist, wie lange die gerundete Bahn der exakten folgt, in welchem Kreislauf sie endet und wie oft sie auf null fällt.
+
+| Symbol | Bedeutung |
+|---|---|
+| $p$ | Zahl der Mantissenbits des Formats (Float16: 11, Float32: 24, Float64: 53) |
+| $\mathrm{fl}_p(v)$ | Wert $v$, auf $p$ signifikante Binärstellen gerundet |
+| $x_k$ | Zahl nach $k$ Schritten, zwischen 0 und 1 |
+| $\mu$ | Einschwingzeit: Schritte bis zum Beginn des Kreislaufs |
+| $\lambda$ | Zykluslänge: Schritte je Umlauf |
+| $d$ | Abweichung eines Werts von 1/2 (Wert minus 1/2) |
+| $g(x)$ | Verdopplungsabbildung: verdoppeln und den ganzzahligen Teil streichen |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/chaos-im-rechner-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Abbildung.** Logistische Abbildung bei $r = 4$: $f(x) = 4x(1 - x)$ auf $[0, 1]$. Der Lyapunov-Exponent ist $\ln 2$; die Dichte der Bahnen ist die Arkussinus-Dichte $\rho(x) = 1 / (\pi \sqrt{x(1-x)})$ mit der Verteilungsfunktion $F(x) = \tfrac{2}{\pi} \arcsin \sqrt{x}$.
